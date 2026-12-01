@@ -35,7 +35,7 @@
     "@signe/reactive-v2": "npm:@signe/reactive@2.10.0",
     "@signe/room": "workspace:*",
     "@signe/sync": "workspace:*",
-    "@types/node": "^22.13.9",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^3.0.7",
     "bumpp": "^9.4.1",
     "pnpm": "^9.1.4",
