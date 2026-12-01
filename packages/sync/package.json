@@ -27,7 +27,7 @@
     "@signe/reactive": "workspace:*",
     "fflate": "0.8.2",
     "partysocket": "^1.0.1",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.2"
   },
   "publishConfig": {
     "access": "public"

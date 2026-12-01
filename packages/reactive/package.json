@@ -28,7 +28,7 @@
   "author": "Samuel Ronce",
   "license": "MIT",
   "dependencies": {
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.2"
   },
   "publishConfig": {
     "access": "public"
