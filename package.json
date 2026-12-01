@@ -37,7 +37,7 @@
     "@signe/sync": "workspace:*",
     "@types/node": "^22.13.9",
     "@vitest/coverage-v8": "^3.0.7",
-    "bumpp": "^9.4.1",
+    "bumpp": "^12.3.0",
     "pnpm": "^9.1.4",
     "rxjs": "^7.8.1",
     "tsup": "^8.1.0",
