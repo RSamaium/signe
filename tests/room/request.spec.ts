@@ -53,7 +53,7 @@ class ApiRoom {
   
   // The same validation with a Zod 4 schema: @signe/room accepts both majors
   @Request(
-    { path: "/increment-v4", method: "POST" },
+    { path: "/add-v4", method: "POST" },
     z4.object({ amount: z4.number().min(1).max(10) })
   )
   incrementV4(req: any, res: ServerResponse) {
@@ -195,7 +195,7 @@ describe('Request Decorator', () => {
   });
   
   it('validates the body with a Zod 4 schema too', async () => {
-    const post = (amount: number) => server.onRequest(createMockRequest("/increment-v4", {
+    const post = (amount: number) => server.onRequest(createMockRequest("/add-v4", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount })
@@ -207,7 +207,11 @@ describe('Request Decorator', () => {
 
     const invalid = await post(20);
     expect(invalid.status).toBe(400);
-    expect((await invalid.json()).error).toBe("Invalid request body");
+    const body = await invalid.json();
+    expect(body.error).toBe("Invalid request body");
+    // A Zod 4 error gives the same details as a Zod 3 one
+    expect(body.details.issues).toHaveLength(1);
+    expect(body.details.issues[0].path).toEqual(["amount"]);
     expect(room.count()).toBe(4);
   });
 
