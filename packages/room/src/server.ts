@@ -27,6 +27,7 @@ import {
   isClass,
   batch,
   debounce,
+  validationErrorDetails,
 } from "./utils";
 import { ServerResponse } from "./request/response";
 import { createCorsInterceptor } from "./request/cors";
@@ -2525,7 +2526,7 @@ export class Server implements Party.Server {
               const validation = handler.bodyValidation.safeParse(body);
               if (!validation.success) {
                 return res.badRequest("Invalid request body", {
-                  details: validation.error
+                  details: validationErrorDetails(validation.error)
                 });
               }
               bodyData = validation.data;

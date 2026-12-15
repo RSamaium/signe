@@ -4,7 +4,7 @@ import { sync, id, persist } from "@signe/sync";
 import { z } from "zod";
 import * as Party from "./types/party";
 import { guardManageWorld } from "./world.guard";
-import { response } from "./utils";
+import { response, validationErrorDetails } from "./utils";
 import { RoomInterceptorPacket, RoomOnJoin } from "./interfaces";
 import { ServerResponse } from "./request/response";
 
@@ -163,7 +163,7 @@ export class WorldRoom implements RoomInterceptorPacket, RoomOnJoin {
     const parseResult = RoomConfigSchema.safeParse(await req.json());
     if (!parseResult.success) {
       return res?.badRequest("Invalid room configuration", {
-        details: parseResult.error
+        details: validationErrorDetails(parseResult.error)
       });
     }
 
@@ -214,7 +214,7 @@ export class WorldRoom implements RoomInterceptorPacket, RoomOnJoin {
     const parseResult = UpdateShardStatsSchema.safeParse(await req.json());
     if (!parseResult.success) {
       return res.badRequest("Invalid shard stats", {
-        details: parseResult.error
+        details: validationErrorDetails(parseResult.error)
       });
     }
 
@@ -250,7 +250,7 @@ export class WorldRoom implements RoomInterceptorPacket, RoomOnJoin {
     const parseResult = ScaleRoomSchema.safeParse(await req.json());
     if (!parseResult.success) {
       return res.badRequest("Invalid scale room request", {
-        details: parseResult.error
+        details: validationErrorDetails(parseResult.error)
       });
     }
 
