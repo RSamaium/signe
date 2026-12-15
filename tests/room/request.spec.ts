@@ -3,6 +3,7 @@ import { Server, testRoom, Room, Request, Action, Guard, ServerResponse } from "
 import { sync } from "@signe/sync";
 import { signal } from "@signe/reactive";
 import { z } from "zod";
+import { z as z4 } from "zod4";
 
 // Mock guard function for testing
 const mockGuard = vi.fn().mockReturnValue(true);
@@ -50,6 +51,16 @@ class ApiRoom {
     return res.success({ success: true, newCount: this.count() });
   }
   
+  // The same validation with a Zod 4 schema: @signe/room accepts both majors
+  @Request(
+    { path: "/increment-v4", method: "POST" },
+    z4.object({ amount: z4.number().min(1).max(10) })
+  )
+  incrementV4(req: any, res: ServerResponse) {
+    this.count.update(c => c + req.data.amount);
+    return res.success({ success: true, newCount: this.count() });
+  }
+
   // Request with guard
   @Request({ path: "/protected" })
   @Guard([mockGuard])
@@ -183,6 +194,23 @@ describe('Request Decorator', () => {
     expect(invalidData.error).toBe("Invalid request body");
   });
   
+  it('validates the body with a Zod 4 schema too', async () => {
+    const post = (amount: number) => server.onRequest(createMockRequest("/increment-v4", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount })
+    }));
+
+    const valid = await post(4);
+    expect(valid.status).toBe(200);
+    expect(await valid.json()).toEqual({ success: true, newCount: 4 });
+
+    const invalid = await post(20);
+    expect(invalid.status).toBe(400);
+    expect((await invalid.json()).error).toBe("Invalid request body");
+    expect(room.count()).toBe(4);
+  });
+
   it('should respect request guards', async () => {
     // Protected route with successful guard
     const protectedReq = createMockRequest("/protected");
