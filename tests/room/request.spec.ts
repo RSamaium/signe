@@ -211,4 +211,35 @@ describe('Request Decorator', () => {
     const notFoundData = await notFoundResponse.json();
     expect(notFoundData).toEqual({ error: "Not found" });
   });
+
+  it('matches the whole path, not a prefix', async () => {
+    // `/status` must not answer `/statusX`, nor `/status/extra`
+    for (const path of ["/statusX", "/status/extra"]) {
+      const response = await server.onRequest(createMockRequest(path));
+      expect(response.status, path).toBe(404);
+    }
+    // `/users/:id` must not answer `/users/user1/extra`
+    const nested = await server.onRequest(createMockRequest("/users/user1/extra"));
+    expect(nested.status).toBe(404);
+  });
+
+  it('accepts a trailing slash', async () => {
+    const status = await server.onRequest(createMockRequest("/status/"));
+    expect(status.status).toBe(200);
+
+    const user = await server.onRequest(createMockRequest("/users/user2/"));
+    expect(user.status).toBe(200);
+    expect(await user.json()).toEqual({ name: "User Two", score: 200 });
+  });
+
+  it('a route is not reached through a longer one that starts like it', async () => {
+    // POST /increment-more is no route: it must not run /increment
+    const response = await server.onRequest(createMockRequest("/increment-more", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: 5 })
+    }));
+    expect(response.status).toBe(404);
+    expect(room.count()).toBe(0);
+  });
 });
