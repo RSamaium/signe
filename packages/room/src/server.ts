@@ -35,7 +35,8 @@ import { Signal, WritableSignal } from "@signe/reactive";
 
 const Message = z.object({
   action: z.string(),
-  value: z.any(),
+  // Optional: an action can be sent without value, and Zod 4 requires the key of `z.any()`
+  value: z.any().optional(),
 });
 
 type CreateRoomOptions = {
