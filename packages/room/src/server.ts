@@ -32,6 +32,21 @@ import { ServerResponse } from "./request/response";
 import { createCorsInterceptor } from "./request/cors";
 import { Signal, WritableSignal } from "@signe/reactive";
 
+/**
+ * The regular expression of a `@Request` path: `:name` segments match one segment, the rest matches as written.
+ * It matches the whole request path (a trailing slash allowed): `/increment` does not match `/increment-v4`, and
+ * `/users/:id` does not match `/users/1/extra`.
+ */
+function handlerPathRegex(handlerPath: string): RegExp {
+  const pattern = handlerPath
+    .split('/')
+    .map((segment) => segment.startsWith(':')
+      ? '([^/]+)'
+      : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('\\/');
+  return new RegExp(`^${pattern}\\/?$`);
+}
+
 const Message = z.object({
   action: z.string(),
   value: z.any(),
@@ -2567,14 +2582,7 @@ export class Server implements Party.Server {
    * @returns {boolean} True if the paths match
    */
   private pathMatches(requestPath: string, handlerPath: string): boolean {
-    // Convert handler path pattern to regex
-    // Replace :param with named capture groups
-    const pathRegexString = handlerPath
-      .replace(/\//g, '\\/') // Escape slashes
-      .replace(/:([^\/]+)/g, '([^/]+)'); // Convert :params to capture groups
-
-    const pathRegex = new RegExp(`^${pathRegexString}`);
-    return pathRegex.test(requestPath);
+    return handlerPathRegex(handlerPath).test(requestPath);
   }
 
   /**
@@ -2597,12 +2605,7 @@ export class Server implements Party.Server {
     });
 
     // Extract parameter values from request path
-    const pathRegexString = handlerPath
-      .replace(/\//g, '\\/') // Escape slashes
-      .replace(/:([^\/]+)/g, '([^/]+)'); // Convert :params to capture groups
-
-    const pathRegex = new RegExp(`^${pathRegexString}`);
-    const matches = requestPath.match(pathRegex);
+    const matches = requestPath.match(handlerPathRegex(handlerPath));
 
     if (matches && matches.length > 1) {
       // Skip the first match (the full string)
