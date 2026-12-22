@@ -27,6 +27,7 @@ import {
   isClass,
   batch,
   debounce,
+  validationErrorDetails,
 } from "./utils";
 import { ServerResponse } from "./request/response";
 import { createCorsInterceptor } from "./request/cors";
@@ -49,7 +50,8 @@ function handlerPathRegex(handlerPath: string): RegExp {
 
 const Message = z.object({
   action: z.string(),
-  value: z.any(),
+  // Optional: an action can be sent without value, and Zod 4 requires the key of `z.any()`
+  value: z.any().optional(),
 });
 
 type CreateRoomOptions = {
@@ -2540,7 +2542,7 @@ export class Server implements Party.Server {
               const validation = handler.bodyValidation.safeParse(body);
               if (!validation.success) {
                 return res.badRequest("Invalid request body", {
-                  details: validation.error
+                  details: validationErrorDetails(validation.error)
                 });
               }
               bodyData = validation.data;

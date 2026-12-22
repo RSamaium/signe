@@ -1,4 +1,4 @@
-import { z, type RefinementCtx, type ZodRawShape, type ZodType } from "zod";
+import { z, type RefinementCtx, type ZodType } from "zod";
 import type { JSONSchema7, JSONSchema7Definition, JSONSchema7TypeName } from "json-schema";
 
 /**
@@ -76,6 +76,17 @@ function areValuesEqual(left: unknown, right: unknown): boolean {
 const percent = z.number().min(0).max(100);
 
 /**
+ * An IP address schema with the Zod of the game: Zod 4 has `z.ipv4()` and `z.ipv6()`, Zod 3 has `z.string().ip()`.
+ */
+function ipAddress(version: "v4" | "v6"): ZodType<unknown> {
+    const zod4Format = (z as any)[`ip${version}`];
+    if (typeof zod4Format === "function") {
+        return zod4Format();
+    }
+    return (z.string() as any).ip({ version });
+}
+
+/**
  * Map of JSON Schema formats to their corresponding Zod schema creators
  */
 const formatMap: Record<string, (schema: JSONSchema7) => ZodType<unknown>> = {
@@ -83,8 +94,8 @@ const formatMap: Record<string, (schema: JSONSchema7) => ZodType<unknown>> = {
     "date-time": () => z.string().datetime(),
     "email": () => z.string().email(),
     "hostname": () => z.string(),
-    "ipv4": () => z.string().ip({ version: "v4" }),
-    "ipv6": () => z.string().ip({ version: "v6" }),
+    "ipv4": () => ipAddress("v4"),
+    "ipv6": () => ipAddress("v6"),
     "uri": () => z.string().url(),
     "uuid": () => z.string().uuid(),
     "color": () => z.string().regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/),
@@ -219,7 +230,7 @@ function applyLogicalCompositionValidators(
 
             if (!matchesAnySchema) {
                 context.addIssue({
-                    code: z.ZodIssueCode.custom,
+                    code: "custom",
                     message: "Must match at least one schema in anyOf",
                 });
             }
@@ -230,7 +241,7 @@ function applyLogicalCompositionValidators(
         composedType = composedType.superRefine((value, context) => {
             if (matchesSchemaDefinition(schema.not!, value)) {
                 context.addIssue({
-                    code: z.ZodIssueCode.custom,
+                    code: "custom",
                     message: "Must not match schema in not",
                 });
             }
@@ -256,7 +267,7 @@ function addSchemaIssues(
     if (!isJSONSchema7(schema)) {
         if (!schema) {
             context.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 message: "Schema condition rejected the current value",
             });
         }
@@ -270,7 +281,8 @@ function addSchemaIssues(
     }
 
     for (const issue of result.error.issues) {
-        context.addIssue(issue);
+        // An issue of the schema of the condition, reported as is (its type differs between Zod 3 and 4)
+        context.addIssue(issue as any);
     }
 }
 
@@ -372,7 +384,7 @@ function createPrimitiveType(schema: JSONSchema7, type: Exclude<SchemaType, "arr
 
 function buildObjectSchema(schema: JSONSchema7): ZodType<unknown> {
     const extendedSchema = asExtendedJSONSchema7(schema);
-    const shape: ZodRawShape = {};
+    const shape: Record<string, ZodType<unknown>> = {};
 
     if (extendedSchema.properties) {
         for (const [key, propertySchema] of Object.entries(extendedSchema.properties)) {
@@ -414,7 +426,7 @@ function buildObjectSchema(schema: JSONSchema7): ZodType<unknown> {
                 for (const requiredKey of requiredKeys) {
                     if (!Object.prototype.hasOwnProperty.call(value, requiredKey)) {
                         context.addIssue({
-                            code: z.ZodIssueCode.custom,
+                            code: "custom",
                             message: `Property "${requiredKey}" is required when "${triggerKey}" is present`,
                             path: [requiredKey],
                         });

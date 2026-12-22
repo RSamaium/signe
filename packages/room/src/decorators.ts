@@ -1,9 +1,16 @@
 import type * as Party from "./types/party"
-import type { z } from "zod"
+/**
+ * A schema that validates a body: a Zod schema of any major version (3 or 4), or any object with the same
+ * `safeParse` method. The room only calls `safeParse`, so it does not tie the game to the Zod version of this package.
+ */
+export interface BodyValidationSchema {
+  safeParse(data: unknown): { success: boolean; data?: unknown; error?: unknown };
+}
+
 type GuardFn = (sender: Party.Connection, value: any | Party.Request, room: Party.Room) => boolean | Promise<boolean | Response>;
 type RoomGuardFn = (conn: Party.Connection, ctx: Party.ConnectionContext, room: Party.Room) => boolean | Promise<boolean | Response>;
 
-export function Action(name: string, bodyValidation?: z.ZodSchema) {
+export function Action(name: string, bodyValidation?: BodyValidationSchema) {
   return function (target: any, propertyKey: string) {
     if (!target.constructor._actionMetadata) {
       target.constructor._actionMetadata = new Map();
@@ -37,7 +44,7 @@ export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'OPTIONS' | 'HEAD';
 }
 
-export function Request(options: RequestOptions, bodyValidation?: z.ZodSchema) {
+export function Request(options: RequestOptions, bodyValidation?: BodyValidationSchema) {
   return function (target: any, propertyKey: string) {
     if (!target.constructor._requestMetadata) {
       target.constructor._requestMetadata = new Map();

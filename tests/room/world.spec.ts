@@ -65,6 +65,30 @@ describe('WorldRoom', () => {
         expect(room.rooms()['minimal-room'].balancingStrategy()).toBe('round-robin');
       });
 
+      it('rejects an invalid configuration with the issues in details', async () => {
+        const response = await request(server, `${baseUrl}/register-room`, {
+          method: 'POST',
+          headers: {
+            'Authorization': jwtSecret
+          },
+          body: JSON.stringify({
+            name: 'bad-room',
+            balancingStrategy: 'round-robin',
+            public: true,
+            maxPlayersPerShard: -1,
+            minShards: 0
+          })
+        });
+
+        expect(response.status).toBe(400);
+        const body = await response.json();
+        // The same shape as with Zod 3: { name, issues }
+        expect(body.details.name).toBe('ZodError');
+        expect(body.details.issues).toHaveLength(1);
+        expect(body.details.issues[0].path).toEqual(['maxPlayersPerShard']);
+        expect(room.rooms()['bad-room']).toBeUndefined();
+      });
+
       it('should create a room with full parameters including maxShards', async () => {
         const response = await request(server, `${baseUrl}/register-room`, {
           method: 'POST',
