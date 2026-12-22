@@ -1,5 +1,11 @@
 # @signe/reactive
 
+## 3.2.1
+
+### Patch Changes
+
+- 8e136f6: Require `rxjs` `^7.8.2`.
+
 ## 3.2.0
 
 ### Minor Changes
