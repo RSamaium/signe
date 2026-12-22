@@ -108,6 +108,14 @@ describe("Server", () => {
       expect(server.subRoom).toBeDefined();
     });
 
+    it("runs an action sent without value", async () => {
+      await server.onStart();
+      await server.onConnect(conn as any, {} as any);
+      // JSON.stringify leaves out an undefined value
+      await server.onMessage(JSON.stringify({ action: "increment", value: undefined }), conn as any);
+      expect(server.subRoom.count()).toBe(1);
+    });
+
     it("should handle connection correctly", async () => {
       await server.onStart();
       await server.onConnect(conn as any, {} as any);

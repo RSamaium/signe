@@ -303,3 +303,17 @@ export function response(status: number, body: any): Response {
     headers: { 'Content-Type': 'application/json' }
   });
 }
+
+/**
+ * The `details` of a 400 response for a body that failed validation: `{ name, issues }`.
+ *
+ * A Zod 3 error serializes to that shape, a Zod 4 error only to `{ name, message }` (its `issues` are not
+ * enumerable): build it the same way for both, so clients keep reading `details.issues`.
+ */
+export function validationErrorDetails(error: unknown): unknown {
+  const issues = (error as { issues?: unknown } | null | undefined)?.issues;
+  if (!Array.isArray(issues)) return error;
+  const name = (error as { name?: unknown }).name;
+  return { name: typeof name === "string" ? name : "ZodError", issues };
+}
+
