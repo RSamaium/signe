@@ -1,5 +1,16 @@
 # @signe/room-node-example
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [5953f4f]
+- Updated dependencies [a8554cf]
+- Updated dependencies [8e136f6]
+  - @signe/room@3.4.0
+  - @signe/sync@3.2.1
+  - @signe/reactive@3.2.1
+
 ## 0.0.3
 
 ### Patch Changes
