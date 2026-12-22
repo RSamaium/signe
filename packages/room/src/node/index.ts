@@ -928,7 +928,7 @@ async function createWebRequest(req: IncomingMessage, url: string, includeBody =
   });
 }
 
-async function readIncomingBody(req: IncomingMessage): Promise<Uint8Array> {
+async function readIncomingBody(req: IncomingMessage) {
   const chunks: Uint8Array[] = [];
 
   for await (const chunk of req) {

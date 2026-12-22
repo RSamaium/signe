@@ -41,7 +41,7 @@ export class JWTAuth {
      * @returns {Promise<CryptoKey>} - The CryptoKey for HMAC operations
      */
     private async getSecretKey(): Promise<CryptoKey> {
-        const keyData: Uint8Array = this.encoder.encode(this.secret);
+        const keyData = this.encoder.encode(this.secret);
         return await crypto.subtle.importKey(
             'raw', // format
             keyData, // key data
@@ -56,10 +56,10 @@ export class JWTAuth {
 
     /**
      * Base64Url encode a buffer
-     * @param {ArrayBuffer} buffer - The buffer to encode
+     * @param {ArrayBuffer | Uint8Array} buffer - The buffer to encode
      * @returns {string} - The base64url encoded string
      */
-    private base64UrlEncode(buffer: ArrayBuffer): string {
+    private base64UrlEncode(buffer: ArrayBuffer | Uint8Array): string {
         const base64: string = btoa(String.fromCharCode(...new Uint8Array(buffer)));
         return base64.replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
     }
